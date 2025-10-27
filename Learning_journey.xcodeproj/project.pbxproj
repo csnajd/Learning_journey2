@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		CDC45FA42EA91EC200DC5773 /* FSCalendar in Frameworks */ = {isa = PBXBuildFile; productRef = CDC45FA32EA91EC200DC5773 /* FSCalendar */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		CD7B36F02EA503A30039A7AF /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CDC45FA42EA91EC200DC5773 /* FSCalendar in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +83,7 @@
 				CD7B36E42EA503A30039A7AF /* Learning_journey */,
 				CD7B36F22EA503A30039A7AF /* Learning_journeyTests */,
 				CD7B36FC2EA503A40039A7AF /* Learning_journeyUITests */,
+				CDC45FA22EA91EC200DC5773 /* Frameworks */,
 				CD7B36E32EA503A30039A7AF /* Products */,
 			);
 			sourceTree = "<group>";
@@ -90,6 +96,13 @@
 				CD7B36F92EA503A40039A7AF /* Learning_journeyUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		CDC45FA22EA91EC200DC5773 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -112,6 +125,7 @@
 			);
 			name = Learning_journey;
 			packageProductDependencies = (
+				CDC45FA32EA91EC200DC5773 /* FSCalendar */,
 			);
 			productName = Learning_journey;
 			productReference = CD7B36E22EA503A30039A7AF /* Learning_journey.app */;
@@ -195,6 +209,9 @@
 			);
 			mainGroup = CD7B36D92EA503A30039A7AF;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				CDC45F9F2EA9182800DC5773 /* XCRemoteSwiftPackageReference "FSCalendar" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = CD7B36E32EA503A30039A7AF /* Products */;
 			projectDirPath = "";
@@ -405,6 +422,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -433,6 +451,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -558,6 +577,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		CDC45F9F2EA9182800DC5773 /* XCRemoteSwiftPackageReference "FSCalendar" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/WenchaoD/FSCalendar";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.8.4;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		CDC45FA32EA91EC200DC5773 /* FSCalendar */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CDC45F9F2EA9182800DC5773 /* XCRemoteSwiftPackageReference "FSCalendar" */;
+			productName = FSCalendar;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = CD7B36DA2EA503A30039A7AF /* Project object */;
 }
