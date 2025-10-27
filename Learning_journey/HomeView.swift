@@ -4,7 +4,6 @@
 //
 //  Created by najd aljarba on 29/04/1447 AH.
 
-
 import SwiftUI
 
 // MARK: - Palette
@@ -104,7 +103,7 @@ struct HomeView: View {
 
                     Spacer(minLength: 16)
 
-                    // ❗️NavigationLink بدل الزر — يفتح الصفحة الثانية
+                    // يفتح الصفحة الثانية (Activity)
                     NavigationLink {
                         ActivityView(selectedTopic: topicText, timeframe: timeframe)
                     } label: {
@@ -119,26 +118,22 @@ struct HomeView: View {
                     }
                     .buttonStyle(.plain)
                     .padding(.bottom, 24)
-
                 }
                 .padding(.horizontal, 24)
             }
-            .toolbar(.hidden, for: .navigationBar) // نفس شكل شاشة كاملة
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 }
-
 
 // MARK: - Components
 private struct DarkGlassCircle<Content: View>: View {
     var diameter: CGFloat
     @ViewBuilder var content: Content
-
     init(diameter: CGFloat, @ViewBuilder content: @escaping () -> Content) {
         self.diameter = diameter
         self.content = content()
     }
-
     var body: some View {
         ZStack {
             Circle()
@@ -153,7 +148,6 @@ private struct DarkGlassCircle<Content: View>: View {
 private struct UnderlinedTextField: View {
     var placeholder: String
     @Binding var text: String
-
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .leading) {
@@ -167,7 +161,6 @@ private struct UnderlinedTextField: View {
                     .foregroundColor(Brand.white)
                     .tint(Brand.orange)
             }
-
             Rectangle()
                 .fill(Brand.blue.opacity(0.35))
                 .frame(height: 1)
@@ -188,8 +181,4 @@ enum Timeframe: CaseIterable, Hashable {
     }
 }
 
-
-#Preview {
-    HomeView()
-}
-
+#Preview { HomeView() }

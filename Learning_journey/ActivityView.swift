@@ -9,10 +9,12 @@
 //  Learning_journey
 //
 //  Created by najd aljarba on 30/04/1447 AH.
-
 import SwiftUI
 
 struct ActivityView: View {
+
+    // ===== NEW: للتحويل إلى HomeView عند اكتمال الهدف =====
+    @State private var goToNewGoal = false
 
     // MARK: - ViewModel (nested / single top-level type)
     final class VM: ObservableObject {
@@ -29,34 +31,69 @@ struct ActivityView: View {
         // Config
         let freezeLimit: Int = 2
 
-        // 👇 الآن نمررها من الشاشة الأولى
+        // من الصفحة الأولى
         @Published var goalTitle: String
         @Published var goalTargetDays: Int
+
+        // تخزين العلامات اليدوية
+        @Published private var learnedDates: Set<DateComponents> = []
+        @Published private var freezedDates: Set<DateComponents> = []
 
         init(goalTitle: String = "Learning Swift", goalTargetDays: Int = 6) {
             self.goalTitle = goalTitle
             self.goalTargetDays = goalTargetDays
         }
 
-        // Derived
-        var canFreezeToday: Bool { !learnedToday && !freezedToday && (freezedCount < freezeLimit) }
+        // Helpers
+        private func key(_ date: Date) -> DateComponents {
+            Calendar.current.dateComponents([.year, .month, .day], from: date)
+        }
+        func markLearned(_ date: Date) {
+            let k = key(date)
+            freezedDates.remove(k)
+            learnedDates.insert(k)
+            recomputeCounts()
+        }
+        func markFreezed(_ date: Date) {
+            let k = key(date)
+            learnedDates.remove(k)
+            freezedDates.insert(k)
+            recomputeCounts()
+        }
+        func clearMark(_ date: Date) {
+            let k = key(date)
+            learnedDates.remove(k)
+            freezedDates.remove(k)
+            recomputeCounts()
+        }
+        private func recomputeCounts() {
+            learnedCount = learnedDates.count
+            freezedCount = freezedDates.count
+        }
+
+        // Selected-day state
+        var selectedIsLearned: Bool { learnedMark(for: selectedDate) }
+        var selectedIsFreezed: Bool { freezeMark(for: selectedDate) }
+        var canFreezeSelected: Bool {
+            !selectedIsLearned && !selectedIsFreezed && (freezedCount < freezeLimit)
+        }
         var bigButtonText: String {
-            if freezedToday { return "Day\nFreezed" }
-            if learnedToday { return "Learned\nToday" }
+            if selectedIsFreezed { return "Day\nFreezed" }
+            if selectedIsLearned { return "Learned\nThis Day" }
             return "Log as\nLearned"
         }
         var isGoalCompleted: Bool { learnedCount >= goalTargetDays }
 
-        // Intents
+        // Intents (على اليوم المختار)
         func logLearned() {
-            guard !learnedToday && !freezedToday else { return }
+            guard !selectedIsLearned && !selectedIsFreezed else { return }
+            markLearned(selectedDate)
             learnedToday = true
-            learnedCount += 1
         }
         func logFreezed() {
-            guard canFreezeToday else { return }
+            guard canFreezeSelected else { return }
+            markFreezed(selectedDate)
             freezedToday = true
-            freezedCount += 1
         }
         func shiftWeek(_ delta: Int) {
             if let new = Calendar.current.date(byAdding: .day, value: delta * 7, to: currentWeekAnchor) {
@@ -65,18 +102,22 @@ struct ActivityView: View {
             }
         }
 
-        // Actions for Goal Completed
+        // Goal actions
         func startNewGoal() {
             learnedToday = false
             freezedToday = false
             learnedCount = 0
             freezedCount = 0
+            learnedDates.removeAll()
+            freezedDates.removeAll()
         }
         func repeatSameGoal() {
             learnedToday = false
             freezedToday = false
             learnedCount = 0
             freezedCount = 0
+            learnedDates.removeAll()
+            freezedDates.removeAll()
         }
 
         // Calendar helpers
@@ -97,26 +138,19 @@ struct ActivityView: View {
             Calendar.current.isDate(a, inSameDayAs: b)
         }
 
-        // Demo marks
-        func learnedMark(for date: Date) -> Bool {
-            date < Date() && Calendar.current.component(.day, from: date) % 2 == 0
-        }
-        func freezeMark(for date: Date) -> Bool {
-            date < Date() && Calendar.current.component(.day, from: date) % 7 == 0
-        }
+        // علامات واجهة
+        func learnedMark(for date: Date) -> Bool { learnedDates.contains(key(date)) }
+        func freezeMark(for date: Date) -> Bool  { freezedDates.contains(key(date)) }
     }
 
     // MARK: - StateObject
     @StateObject private var vm: VM
 
-    // MARK: - Custom init to receive topic/timeframe from Page 1
+    // MARK: - Custom init
     init(selectedTopic: String? = nil, timeframe: Timeframe = .week) {
-        // الافتراضي Swift إذا ما كتب شيء
         let raw = (selectedTopic ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let topic = raw.isEmpty ? "Swift" : raw
         let title = "Learning \(topic)"
-
-        // ممكن تربط الهدف بالأيام حسب المدة (اختياري)
         let targetDays: Int = {
             switch timeframe {
             case .week:  return 6
@@ -124,7 +158,6 @@ struct ActivityView: View {
             case .year:  return 300
             }
         }()
-
         _vm = StateObject(wrappedValue: VM(goalTitle: title, goalTargetDays: targetDays))
     }
 
@@ -139,24 +172,18 @@ struct ActivityView: View {
         static let screenPaddingH: CGFloat = 16
         static let headerTitleSize: CGFloat = 32
         static let headerIcon: CGFloat = 32
-
         static let cardCorner: CGFloat = 14
         static let cardPad: CGFloat = 14
-
         static let weekdayFont: CGFloat = 11
         static let dayDot: CGFloat = 30
         static let dayFont: CGFloat = 13
-
         static let statHeight: CGFloat = 56
         static let statCorner: CGFloat = 12
-
         static let bigButtonMax: CGFloat = 320
         static let bigButtonScale: CGFloat = 0.78
         static let bigLabel: CGFloat = 22
-
         static let freezeH: CGFloat = 52
         static let freezeCorner: CGFloat = 22
-
         static let sectionSpacing: CGFloat = 14
     }
 
@@ -218,6 +245,14 @@ struct ActivityView: View {
                 }
                 .padding(.horizontal, L.screenPaddingH)
                 .padding(.bottom, 10)
+
+                // ===== رابط مخفي للتوجّه إلى HomeView =====
+                NavigationLink(
+                    destination: HomeView()
+                        .toolbar(.hidden, for: .navigationBar)
+                        .navigationBarBackButtonHidden(true),
+                    isActive: $goToNewGoal
+                ) { EmptyView() }
             }
         }
     }
@@ -226,7 +261,6 @@ struct ActivityView: View {
 
     private var calendarCard: some View {
         VStack(spacing: 10) {
-            // Month header
             HStack {
                 Text(vm.monthTitle(vm.currentWeekAnchor))
                     .font(.system(size: 16, weight: .semibold))
@@ -239,7 +273,6 @@ struct ActivityView: View {
                 .foregroundStyle(Brand.white.opacity(0.9))
             }
 
-            // Weekday labels
             HStack {
                 ForEach(vm.weekSymbols(), id: \.self) { sym in
                     Text(sym)
@@ -249,33 +282,33 @@ struct ActivityView: View {
                 }
             }
 
-            // Week days strip
             let week = vm.weekDates(anchor: vm.currentWeekAnchor)
             HStack(spacing: 8) {
                 ForEach(week, id: \.self) { date in
+                    let isLearned = vm.learnedMark(for: date)
+                    let isFreezed = vm.freezeMark(for: date)
+
                     dayDot(
                         date: date,
                         isSelected: vm.isSameDay(date, vm.selectedDate),
                         isToday: vm.isSameDay(date, Date()),
-                        learned: vm.learnedMark(for: date),
-                        freezed: vm.freezeMark(for: date),
+                        learned: isLearned,
+                        freezed: isFreezed,
                         dotSize: L.dayDot,
                         fontSize: L.dayFont
                     )
-                    .onTapGesture { vm.selectedDate = date }
+                    .onTapGesture { vm.selectedDate = date } // اختيار فقط
                     .frame(maxWidth: .infinity)
                 }
             }
 
             Divider().overlay(Brand.white.opacity(0.12))
 
-            // 👇 هنا بيتحدث تلقائيًا من الصفحة الأولى
             Text(vm.goalTitle)
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(Brand.white.opacity(0.9))
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            // Stats chips
             HStack(spacing: 12) {
                 statChip(
                     system: "flame.fill",
@@ -313,11 +346,11 @@ struct ActivityView: View {
         VStack(spacing: 16) {
             Spacer(minLength: 8)
 
-            // Big circle centered horizontally
             HStack {
                 Spacer()
                 ZStack {
-                    let circleColor = vm.freezedToday ? Brand.blue : (vm.learnedToday ? Brand.back : Brand.orange)
+                    let circleColor = vm.selectedIsFreezed ? Brand.blue
+                                      : (vm.selectedIsLearned ? Brand.back : Brand.orange)
                     let innerCircleD = circleD * 0.88
 
                     Circle().fill(Color.white.opacity(0.15))
@@ -337,9 +370,8 @@ struct ActivityView: View {
                 Spacer()
             }
             .padding(.vertical, 12)
-            .disabled(vm.learnedToday || vm.freezedToday)
+            .disabled(vm.selectedIsLearned || vm.selectedIsFreezed)
 
-            // Freezed button
             Button(action: vm.logFreezed) {
                 Text("Log as Freezed")
                     .font(.system(size: 17, weight: .semibold))
@@ -348,40 +380,40 @@ struct ActivityView: View {
             }
             .background(
                 Capsule(style: .continuous)
-                    .fill(vm.canFreezeToday ? Brand.blue.opacity(0.80) : Brand.blue.opacity(0.20))
+                    .fill(vm.canFreezeSelected ? Brand.blue.opacity(0.80) : Brand.blue.opacity(0.20))
                     .glassEffect()
             )
             .overlay(
                 Capsule(style: .continuous)
-                    .stroke(vm.canFreezeToday ? Brand.blue : Brand.blue.opacity(0.30), lineWidth: 1)
+                    .stroke(vm.canFreezeSelected ? Brand.blue : Brand.blue.opacity(0.30), lineWidth: 1)
             )
-            .foregroundStyle(Brand.white.opacity(vm.canFreezeToday ? 1.0 : 0.45))
+            .foregroundStyle(Brand.white.opacity(vm.canFreezeSelected ? 1.0 : 0.45))
             .clipShape(RoundedRectangle(cornerRadius: L.freezeCorner, style: .continuous))
-            .disabled(!vm.canFreezeToday)
+            .disabled(!vm.canFreezeSelected)
         }
     }
 
     private var goalCompletedBlock: some View {
         VStack(spacing: 18) {
-            VStack(spacing: 10) {
-                Image("hand")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 60, height: 60)
-                    .shadow(color: Color.orange.opacity(0.4), radius: 6, y: 3)
+            Image("hand")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 60, height: 60)
+                .shadow(color: Color.orange.opacity(0.4), radius: 6, y: 3)
 
-                Text("Will done!")
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(Brand.white)
-                Text("Goal completed! start learning again or\nset new learning goal")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Brand.white.opacity(0.5))
-                    .multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 12)
+            Text("Will done!")
+                .font(.system(size: 24, weight: .bold))
+                .foregroundStyle(Brand.white)
+            Text("Goal completed! start learning again or\nset new learning goal")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Brand.white.opacity(0.5))
+                .multilineTextAlignment(.center)
 
-            Button { vm.startNewGoal() } label: {
+            // ⬇️ ينقلك لـ HomeView
+            Button {
+                vm.startNewGoal()
+                goToNewGoal = true
+            } label: {
                 Text("Set new learning goal")
                     .font(.system(size: 17, weight: .semibold))
                     .frame(maxWidth: .infinity)
@@ -413,7 +445,6 @@ struct ActivityView: View {
     }
 
     // MARK: - Inline helpers
-
     private func dayDot(
         date: Date,
         isSelected: Bool,
@@ -429,7 +460,6 @@ struct ActivityView: View {
             if freezed  { return Brand.blue.opacity(0.35) }
             return Color.white.opacity(0.06)
         }()
-
         return VStack(spacing: 6) {
             ZStack {
                 Circle()
@@ -438,6 +468,11 @@ struct ActivityView: View {
                 Text("\(Calendar.current.component(.day, from: date))")
                     .font(.system(size: fontSize, weight: .bold))
                     .foregroundStyle(isToday ? .black : Brand.white)
+                    .overlay(
+                        Circle()
+                            .stroke(isSelected ? Brand.white.opacity(0.25) : .clear, lineWidth: 1)
+                            .frame(width: dotSize + 6, height: dotSize + 6)
+                    )
             }
         }
         .padding(.vertical, 1)
@@ -474,7 +509,5 @@ struct ActivityView: View {
 
 // MARK: - Preview
 #Preview {
-    NavigationStack {
-        ActivityView(selectedTopic: "Baking", timeframe: .week)
-    }
+    NavigationStack { ActivityView(selectedTopic: "swift", timeframe: .week) }
 }

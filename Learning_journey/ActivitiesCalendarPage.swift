@@ -4,6 +4,7 @@
 //
 //  Created by najd aljarba on 04/05/1447 AH.
 //
+
 import SwiftUI
 
 struct ActivitiesCalendarPage: View {
